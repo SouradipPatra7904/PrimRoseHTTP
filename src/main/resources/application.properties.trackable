@@ -1,0 +1,10 @@
+# Sample configuration for PrimRoseHTTP
+
+server.port=8080
+server.host=127.0.0.1
+
+metrics.enabled=true
+metrics.endpoint=/metrics
+
+logging.level.root=INFO
+logging.file.name=logs/primrose_http.log

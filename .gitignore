@@ -1,0 +1,20 @@
+# Java / Maven
+target/
+*.log
+*.class
+
+# IDEs
+*.iml
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Sensitive files
+application.properties
+logs/
+
+# Eclipse
+.settings/
