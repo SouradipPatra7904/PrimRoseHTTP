@@ -1,10 +1,7 @@
 package com.primrose.httpserver;
 
-import com.primrose.httpserver.handlers.HttpIndexHandler;
-import com.primrose.httpserver.handlers.HttpHelloWorldHandler;
-import com.primrose.httpserver.handlers.HttpNotFoundHandler;
-import com.primrose.httpserver.metrics.MetricsDashboardHandler;
-import com.primrose.httpserver.metrics.MetricsHandler;
+import com.primrose.httpserver.handlers.*;
+import com.primrose.httpserver.metrics.*;
 
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelPipeline;
@@ -12,29 +9,42 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.HttpRequestDecoder;
 import io.netty.handler.codec.http.HttpResponseEncoder;
+import io.netty.handler.codec.http.HttpServerCodec;
 
 /**
- * Initializes the Netty channel pipeline.
+ * Initializes the Netty channel pipeline for new connections.
  *
- * <p>All request handlers are chained here for automatic routing based on URI.</p>
+ * <p>Order of handlers:
+ * 1. {@link HttpServerCodec} – Decodes HTTP requests and encodes responses.
+ * 2. {@link HttpObjectAggregator} – Aggregates HTTP messages into FullHttpRequest/FullHttpResponse.
+ * 3. {@link HttpIndexHandler} – Handles "/" requests.
+ * 4. {@link HttpHelloWorldHandler} – Handles "/hello" requests.
+ * 5. {@link MetricsHandler} – Handles "/metrics" endpoint for Prometheus.
+ * 6. {@link StaticFileHandler} – Serves static HTML files from resources/static.
+ * 7. {@link HttpNotFoundHandler} – Fallback for unmatched routes (404).
+ * </p>
  */
 public class ServerInitializer extends ChannelInitializer<SocketChannel> {
 
     @Override
-    protected void initChannel(SocketChannel ch) {
-        ChannelPipeline pipeline = ch.pipeline();
+protected void initChannel(SocketChannel ch) {
+    ChannelPipeline p = ch.pipeline();
+    
+    p.addLast(new HttpRequestDecoder());
+    p.addLast(new HttpObjectAggregator(65536));
+    p.addLast(new HttpResponseEncoder());
 
-        // --- HTTP codec ---
-        pipeline.addLast(new HttpRequestDecoder());
-        pipeline.addLast(new HttpObjectAggregator(65536));
-        pipeline.addLast(new HttpResponseEncoder());
+    // Serve static pages
+    p.addLast(new StaticFileHandler("/", "static/index.html"));
+    p.addLast(new StaticFileHandler("/hello", "static/hello.html"));
+    p.addLast(new StaticFileHandler("/about", "static/about.html"));
+    p.addLast(new StaticFileHandler("/metrics-dashboard", "static/metrics-dashboard.html"));
 
-        // --- Metrics ---
-        pipeline.addLast(new MetricsHandler());
-        pipeline.addLast(new MetricsDashboardHandler());
-        // --- Application handlers ---
-        pipeline.addLast(new HttpIndexHandler());      // handles "/"
-        pipeline.addLast(new HttpHelloWorldHandler()); // handles "/hello"
-        pipeline.addLast(new HttpNotFoundHandler());   // fallback 404
-    }
+    // Metrics endpoint
+    p.addLast(new MetricsHandler());
+
+    // Catch-all 404
+    p.addLast(new StaticFileHandler("/404", "static/404.html"));
+}
+
 }

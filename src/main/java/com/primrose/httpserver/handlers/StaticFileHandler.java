@@ -1,107 +1,79 @@
 package com.primrose.httpserver.handlers;
 
 import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http.*;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * A utility handler for serving static files from resources/static/.
+ * Serves static files placed in resources/static directory.
  *
- * <p>Files are loaded from the classpath, under {@code src/main/resources/static}.
- * If the requested file is not found, a default 404 page is served.</p>
+ * <p>Maps URIs directly to classpath resources:
+ *   /metrics-dashboard → static/metrics-dashboard.html
+ *   /about             → static/about.html
+ * </p>
  */
-public class StaticFileHandler {
+public class StaticFileHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
 
-    private static final Map<String, String> MIME_TYPES = new HashMap<>();
-
-    static {
-        MIME_TYPES.put("html", "text/html; charset=UTF-8");
-        MIME_TYPES.put("css", "text/css; charset=UTF-8");
-        MIME_TYPES.put("js", "application/javascript");
-        MIME_TYPES.put("png", "image/png");
-        MIME_TYPES.put("jpg", "image/jpeg");
-        MIME_TYPES.put("jpeg", "image/jpeg");
-        MIME_TYPES.put("gif", "image/gif");
-        MIME_TYPES.put("txt", "text/plain; charset=UTF-8");
+    private final String uri;
+    private final String filePath;
+    public StaticFileHandler(String uri, String filePath) {
+        this.uri = uri;
+        this.filePath = filePath;
     }
 
-    /**
-     * Serves a file from the {@code static} resources directory.
-     *
-     * @param ctx Netty channel context
-     * @param fileName the file to load (e.g. "index.html")
-     */
-    public void serve(ChannelHandlerContext ctx, String fileName) {
-        String resourcePath = "static/" + fileName;
-        byte[] content;
+    @Override
+    protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest request) {
+        String uri = request.uri();
+        if ("/".equals(uri)) {
+            uri = "/index.html"; // default file
+        } else if (!uri.endsWith(".html")) {
+            uri = uri + ".html"; // auto-append extension
+        }
 
-        try (InputStream in = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
-            if (in == null) {
-                // fallback to 404.html
-                serveNotFound(ctx);
+        String resourcePath = "/static" + uri;
+
+        try (InputStream stream = getClass().getResourceAsStream(resourcePath)) {
+            if (stream == null) {
+                ctx.fireChannelRead(request.retain()); // pass along if not found
                 return;
             }
-            content = in.readAllBytes();
-        } catch (IOException e) {
-            serveNotFound(ctx);
-            return;
+
+            byte[] content = stream.readAllBytes();
+            FullHttpResponse response = new DefaultFullHttpResponse(
+                    HttpVersion.HTTP_1_1,
+                    HttpResponseStatus.OK,
+                    Unpooled.wrappedBuffer(content)
+            );
+
+            response.headers().set(HttpHeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8");
+            response.headers().set(HttpHeaderNames.CONTENT_LENGTH, content.length);
+
+            ctx.writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
+        } catch (Exception e) {
+            FullHttpResponse error = new DefaultFullHttpResponse(
+                    HttpVersion.HTTP_1_1,
+                    HttpResponseStatus.INTERNAL_SERVER_ERROR,
+                    Unpooled.copiedBuffer("500 - Internal Server Error", StandardCharsets.UTF_8)
+            );
+            ctx.writeAndFlush(error).addListener(ChannelFutureListener.CLOSE);
         }
-
-        String ext = getExtension(fileName);
-        String mime = MIME_TYPES.getOrDefault(ext, "application/octet-stream");
-
-        FullHttpResponse response = new DefaultFullHttpResponse(
-                HttpVersion.HTTP_1_1,
-                HttpResponseStatus.OK,
-                Unpooled.wrappedBuffer(content)
-        );
-        response.headers().set(HttpHeaderNames.CONTENT_TYPE, mime);
-        response.headers().set(HttpHeaderNames.CONTENT_LENGTH, content.length);
-
-        ctx.writeAndFlush(response);
     }
 
-    /**
-     * Serves the default 404 page.
-     *
-     * @param ctx Netty channel context
-     */
-    private void serveNotFound(ChannelHandlerContext ctx) {
-        String resourcePath = "static/404.html";
-        byte[] content;
 
-        try (InputStream in = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
-            if (in == null) {
-                content = "<h1>404 - Not Found</h1>".getBytes(StandardCharsets.UTF_8);
-            } else {
-                content = in.readAllBytes();
-            }
-        } catch (IOException e) {
-            content = "<h1>404 - Not Found</h1>".getBytes(StandardCharsets.UTF_8);
-        }
 
-        FullHttpResponse response = new DefaultFullHttpResponse(
-                HttpVersion.HTTP_1_1,
-                HttpResponseStatus.NOT_FOUND,
-                Unpooled.wrappedBuffer(content)
-        );
-        response.headers().set(HttpHeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8");
-        response.headers().set(HttpHeaderNames.CONTENT_LENGTH, content.length);
-
-        ctx.writeAndFlush(response);
-    }
-
-    private String getExtension(String fileName) {
-        int i = fileName.lastIndexOf('.');
-        if (i > 0 && i < fileName.length() - 1) {
-            return fileName.substring(i + 1).toLowerCase();
-        }
-        return "";
+private String guessContentType(String uri) throws IOException {
+        if (uri.endsWith(".html")) return "text/html; charset=UTF-8";
+        if (uri.endsWith(".css")) return "text/css; charset=UTF-8";
+        if (uri.endsWith(".js")) return "application/javascript";
+        if (uri.endsWith(".png")) return "image/png";
+        if (uri.endsWith(".jpg") || uri.endsWith(".jpeg")) return "image/jpeg";
+        if (uri.endsWith(".svg")) return "image/svg+xml";
+        return "application/octet-stream";
     }
 }

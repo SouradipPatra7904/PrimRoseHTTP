@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PrimRoseHTTP Metrics Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f5f6fa; color: #2f3640; padding: 30px; }
+        .container { max-width: 1200px; margin: auto; }
+        h1 { text-align: center; font-size: 2.5em; margin-bottom: 10px; color: #192a56; }
+        #uptime { text-align: center; font-size: 1.2em; margin-bottom: 30px; color: #718093; }
+        .charts { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px; }
+        .chart-container { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); flex: 1 1 45%; min-width: 300px; }
+        .chart-container h2 { text-align: center; margin-bottom: 15px; color: #192a56; }
+        canvas { display: block; margin: auto; }
+        footer { margin-top: 40px; text-align: center; font-size: 0.9em; color: #7f8fa6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>PrimRoseHTTP Metrics Dashboard</h1>
+        <div id="uptime">Server running for <span id="seconds">0</span> seconds</div>
+
+        <div class="charts">
+            <div class="chart-container">
+                <h2>Number of Connections</h2>
+                <canvas id="connectionsChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-container">
+                <h2>Number of Requests</h2>
+                <canvas id="requestsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        <footer>&copy; 2025 PrimRoseHTTP. All rights reserved.</footer>
+    </div>
+
+    <script>
+        // --------------------------
+        // Live Uptime Counter
+        // --------------------------
+        let seconds = 0;
+        const secondsSpan = document.getElementById('seconds');
+        setInterval(() => { seconds++; secondsSpan.textContent = seconds; }, 1000);
+
+        // --------------------------
+        // Fake Data Generator
+        // --------------------------
+        function generateRandomData(length, max) {
+            let arr = [];
+            for (let i = 0; i < length; i++) arr.push(Math.floor(Math.random() * max));
+            return arr;
+        }
+
+        // --------------------------
+        // Simple Bar Chart Renderer
+        // --------------------------
+        function drawBarChart(canvasId, labels, data, barColor) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 30;
+            const barWidth = (width - padding * 2) / labels.length;
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Draw bars
+                for (let i = 0; i < data.length; i++) {
+                    const barHeight = data[i] / Math.max(...data) * (height - padding * 2);
+                    ctx.fillStyle = barColor;
+                    ctx.fillRect(padding + i * barWidth, height - padding - barHeight, barWidth * 0.6, barHeight);
+                }
+
+                // Draw labels
+                ctx.fillStyle = '#2f3640';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let i = 0; i < labels.length; i++) {
+                    ctx.fillText(labels[i], padding + i * barWidth + barWidth * 0.3, height - padding + 5);
+                }
+
+                // Draw Y-axis line
+                ctx.strokeStyle = '#718093';
+                ctx.beginPath();
+                ctx.moveTo(padding, padding);
+                ctx.lineTo(padding, height - padding);
+                ctx.stroke();
+            }
+
+            draw();
+        }
+
+        // --------------------------
+        // Initialize Charts with Dummy Data
+        // --------------------------
+        const timeLabels = ['T-4','T-3','T-2','T-1','Now'];
+        const connectionsData = generateRandomData(timeLabels.length, 20);
+        const requestsData = generateRandomData(timeLabels.length, 50);
+
+        drawBarChart('connectionsChart', timeLabels, connectionsData, '#00a8ff');
+        drawBarChart('requestsChart', timeLabels, requestsData, '#e84118');
+
+        // Optional: update charts every 2 seconds
+        setInterval(() => {
+            connectionsData.shift();
+            connectionsData.push(Math.floor(Math.random() * 20));
+            drawBarChart('connectionsChart', timeLabels, connectionsData, '#00a8ff');
+
+            requestsData.shift();
+            requestsData.push(Math.floor(Math.random() * 50));
+            drawBarChart('requestsChart', timeLabels, requestsData, '#e84118');
+        }, 2000);
+    </script>
+</body>
+</html>

@@ -38,67 +38,87 @@ public class AppTest {
         );
     }
 
+   @Test
+    public void testHttpHelloWorldHandler() {
+        EmbeddedChannel channel = createFullPipeline();
+
+        // Test both /hello and /hello/
+        String[] uris = {"/hello", "/hello/"};
+
+        for (String uri : uris) {
+            FullHttpRequest request = new DefaultFullHttpRequest(
+                    HttpVersion.HTTP_1_1, HttpMethod.GET, uri);
+
+            channel.writeInbound(request);
+
+            FullHttpResponse response = channel.readOutbound();
+            assertNotNull(response, "Handler should produce a response for " + uri);
+            assertEquals(HttpResponseStatus.OK, response.status(), "Status should be 200 for " + uri);
+
+            String content = response.content().toString(StandardCharsets.UTF_8);
+            assertTrue(content.contains("Hello"), "Response should contain greeting text for " + uri);
+
+            response.release();
+        }
+
+        channel.finish();
+    }
+
     @Test
     public void testHttpIndexHandler() {
         EmbeddedChannel channel = createFullPipeline();
 
-        FullHttpRequest request = new DefaultFullHttpRequest(
-                HttpVersion.HTTP_1_1, HttpMethod.GET, "/");
+        // Test "/", "/index", and "/index/"
+        String[] uris = {"/", "/index", "/index/"};
 
-        // Write request to pipeline
-        channel.writeInbound(request);
+        for (String uri : uris) {
+            FullHttpRequest request = new DefaultFullHttpRequest(
+                    HttpVersion.HTTP_1_1, HttpMethod.GET, uri);
 
-        // Read outbound response
-        FullHttpResponse response = channel.readOutbound();
-        assertNotNull(response, "Handler should produce a response");
-        assertEquals(HttpResponseStatus.OK, response.status());
+            channel.writeInbound(request);
 
-        String content = response.content().toString(StandardCharsets.UTF_8);
-        assertTrue(content.contains("Welcome"), "Index page should contain welcome text");
+            FullHttpResponse response = channel.readOutbound();
+            assertNotNull(response, "Handler should produce a response for " + uri);
+            assertEquals(HttpResponseStatus.OK, response.status(), "Status should be 200 for " + uri);
 
-        response.release();
+            String content = response.content().toString(StandardCharsets.UTF_8);
+            assertTrue(content.contains("Welcome"), "Index page should contain welcome text for " + uri);
+
+            response.release();
+        }
+
         channel.finish();
     }
 
-    @Test
-    public void testHttpHelloWorldHandler() {
-        EmbeddedChannel channel = createFullPipeline();
-
-        FullHttpRequest request = new DefaultFullHttpRequest(
-                HttpVersion.HTTP_1_1, HttpMethod.GET, "/hello");
-
-        channel.writeInbound(request);
-
-        FullHttpResponse response = channel.readOutbound();
-        assertNotNull(response, "Handler should produce a response");
-        assertEquals(HttpResponseStatus.OK, response.status());
-
-        String content = response.content().toString(StandardCharsets.UTF_8);
-        assertTrue(content.contains("Hello"), "Response should contain greeting text");
-
-        response.release();
-        channel.finish();
-    }
 
     @Test
     public void testHttpNotFoundHandler() {
         EmbeddedChannel channel = createFullPipeline();
 
-        FullHttpRequest request = new DefaultFullHttpRequest(
-                HttpVersion.HTTP_1_1, HttpMethod.GET, "/nonexistent");
+        // Test both /nonexistent and /nonexistent/
+        String[] uris = {"/nonexistent", "/nonexistent/"};
 
-        channel.writeInbound(request);
+        for (String uri : uris) {
+            FullHttpRequest request = new DefaultFullHttpRequest(
+                    HttpVersion.HTTP_1_1, HttpMethod.GET, uri);
 
-        FullHttpResponse response = channel.readOutbound();
-        assertNotNull(response, "Handler should produce a response");
-        assertEquals(HttpResponseStatus.NOT_FOUND, response.status());
+            channel.writeInbound(request);
 
-        String content = response.content().toString(StandardCharsets.UTF_8);
-        assertTrue(content.contains("404"), "Response should indicate 404 not found");
+            FullHttpResponse response = channel.readOutbound();
+            assertNotNull(response, "Handler should produce a response for " + uri);
+            assertEquals(HttpResponseStatus.NOT_FOUND, response.status(),
+                    "Should return 404 for " + uri);
 
-        response.release();
+            String content = response.content().toString(StandardCharsets.UTF_8);
+            assertTrue(content.contains("404"),
+                    "Response should indicate 404 not found for " + uri);
+
+            response.release();
+        }
+
         channel.finish();
     }
+
 
     // Metrics Endpoint Test
     
@@ -106,22 +126,28 @@ public class AppTest {
     public void testMetricsHandler() {
         EmbeddedChannel channel = createFullPipeline();
 
-        FullHttpRequest request = new DefaultFullHttpRequest(
-                HttpVersion.HTTP_1_1, HttpMethod.GET, "/metrics");
+        // Test both /metrics and /metrics/
+        String[] uris = {"/metrics", "/metrics/"};
 
-        // Write request to pipeline
-        channel.writeInbound(request);
+        for (String uri : uris) {
+            FullHttpRequest request = new DefaultFullHttpRequest(
+                    HttpVersion.HTTP_1_1, HttpMethod.GET, uri);
 
-        // Read outbound response
-        FullHttpResponse response = channel.readOutbound();
-        assertNotNull(response, "Handler should produce a response");
-        assertEquals(HttpResponseStatus.OK, response.status());
+            channel.writeInbound(request);
 
-        String content = response.content().toString(StandardCharsets.UTF_8);
-        assertTrue(content.contains("http_total_requests"), "Metrics should contain http_total_requests");
-        assertTrue(content.contains("http_active_connections"), "Metrics should contain http_active_connections");
+            FullHttpResponse response = channel.readOutbound();
+            assertNotNull(response, "Handler should produce a response for " + uri);
+            assertEquals(HttpResponseStatus.OK, response.status(), "Status should be 200 for " + uri);
 
-        response.release();
+            String content = response.content().toString(StandardCharsets.UTF_8);
+            assertTrue(content.contains("http_total_requests"),
+                    "Metrics should contain http_total_requests for " + uri);
+            assertTrue(content.contains("http_active_connections"),
+                    "Metrics should contain http_active_connections for " + uri);
+
+            response.release();
+        }
+
         channel.finish();
     }
 }
