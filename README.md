@@ -1,6 +1,6 @@
 # PrimRoseHTTP
 
-> A high-performance, event-driven, multithreaded HTTP server built with **Netty** and **Java**.  
+> A high-performance, event-driven, multithreaded HTTP 1.1 server built with **Netty** and **Java**.  
 
 PrimRoseHTTP is designed for **low-level control, high concurrency, and Prometheus-compatible metrics**, with a **browser-friendly dashboard**.
 
@@ -11,14 +11,15 @@ PrimRoseHTTP is designed for **low-level control, high concurrency, and Promethe
 - **Non-blocking, event-driven architecture** using Netty  
 - **Multi-handler pipeline**:
   - `/` → Index page  
-  - `/hello` → Hello World  
+  - `/hello` → Hello World
+  - `/about` → Developer Information
   - `/metrics` → Prometheus metrics  
   - `/metrics-dashboard` → Live HTML metrics dashboard with auto-refresh and charts  
   - All other paths → 404 Not Found  
 - **Metrics monitoring**:
   - Total HTTP requests  
   - Active connections  
-- **Browser-friendly dashboard** using Chart.js  
+- **Browser-friendly dashboard** using plain javascript  
 - **Unit-tested** using JUnit 5 and Netty EmbeddedChannel  
 - **Maven build** with Shade plugin for runnable fat JAR  
 - **Javadoc generation** for full documentation  
