@@ -5,19 +5,78 @@
     <title>404 - Page Not Found</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #f5f6fa; color: #2f3640; }
-        .container { text-align: center; background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        body { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: #f5f6fa; 
+            color: #2f3640; 
+            overflow: hidden; 
+            position: relative; 
+        }
+        .container { 
+            text-align: center; 
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 60px 50px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
+            position: relative; 
+            z-index: 2; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+        }
+        .container:hover { 
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
         h1 { font-size: 6em; color: #e84118; }
-        p { font-size: 1.2em; margin: 20px 0; color: #718093; }
-        a { display: inline-block; margin-top: 20px; text-decoration: none; padding: 12px 25px; background: #00a8ff; color: #fff; border-radius: 8px; transition: all 0.3s ease; }
-        a:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        p { font-size: 1.3em; margin: 20px 0; color: #718093; }
+        a { 
+            display: inline-block; 
+            margin-top: 25px; 
+            text-decoration: none; 
+            padding: 14px 30px; 
+            background: linear-gradient(135deg, #00a8ff, #0097e6); 
+            color: #fff; 
+            border-radius: 12px; 
+            transition: all 0.3s ease; 
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        a:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25); 
+        }
+        /* Decorative blurred blobs */
+        .blob {
+            position: absolute;
+            opacity: 0.25;
+            filter: blur(50px);
+            z-index: 1;
+        }
+        .blob1 { top: -100px; left: -120px; width: 350px; height: 350px; fill: #00a8ff; }
+        .blob2 { bottom: -150px; right: -120px; width: 400px; height: 400px; fill: #9c88ff; }
+        .blob3 { top: 200px; right: -150px; width: 280px; height: 280px; fill: #e84118; }
     </style>
 </head>
 <body>
+    <!-- SVG Blobs -->
+    <svg class="blob blob1" viewBox="0 0 200 200">
+        <path d="M40,-67.5C53.3,-58.2,66.5,-53.3,74.3,-43.2C82.1,-33.1,84.6,-18,83.4,-3C82.2,12,77.3,24,69.4,35.3C61.5,46.6,50.5,57.2,37.4,63.5C24.4,69.9,9.2,72.1,-4.9,73.9C-19.1,75.6,-38.2,76.9,-51.7,69.1C-65.3,61.4,-73.3,44.6,-74.2,29.1C-75.1,13.7,-69,-0.4,-63.1,-13.5C-57.2,-26.6,-51.6,-38.8,-41.7,-49.1C-31.9,-59.4,-16,-67.9,-1.1,-66.6C13.8,-65.3,27.7,-54.8,40,-67.5Z" transform="translate(100 100)" />
+    </svg>
+    <svg class="blob blob2" viewBox="0 0 200 200">
+        <path d="M37.7,-59.6C51.7,-54.6,68.3,-49.4,73.5,-38.1C78.7,-26.7,72.4,-9.3,66.5,7.5C60.6,24.3,55,40.6,44.3,48.4C33.6,56.2,16.8,55.6,0.3,55.2C-16.2,54.8,-32.4,54.7,-42.1,46.6C-51.8,38.5,-54.9,22.3,-57.3,5.6C-59.7,-11.1,-61.3,-27.4,-53.1,-37.8C-44.9,-48.2,-26.9,-52.7,-11.1,-56.2C4.7,-59.7,18.7,-62.7,37.7,-59.6Z" transform="translate(100 100)" />
+    </svg>
+    <svg class="blob blob3" viewBox="0 0 200 200">
+        <path d="M42.3,-68.9C56.1,-61.2,70.9,-54.2,75.1,-42.6C79.3,-31.1,72.9,-15.6,68.7,-1.2C64.5,13.2,62.6,26.5,56.3,39.4C50,52.2,39.3,64.5,26.1,69.3C12.9,74.1,-2.9,71.3,-18.3,65.4C-33.7,59.6,-48.7,50.6,-57.4,37.2C-66.1,23.7,-68.6,5.9,-64.6,-9.8C-60.6,-25.5,-50.2,-39.1,-37.1,-46.6C-24.1,-54,-12,-55.2,1.1,-56.6C14.2,-58,28.4,-59.6,42.3,-68.9Z" transform="translate(100 100)" />
+    </svg>
+
     <div class="container">
         <h1>404</h1>
         <p>Oops! The page you requested was not found.</p>
-        <a href="/">Go Back Home</a>
+        <a href="/hello">← Go Back Home</a>
     </div>
 </body>
 </html>

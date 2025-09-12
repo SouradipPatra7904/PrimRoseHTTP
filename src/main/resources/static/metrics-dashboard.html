@@ -1,116 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>PrimRoseHTTP Metrics Dashboard</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: #f5f6fa; color: #2f3640; padding: 30px; }
-        .container { max-width: 1200px; margin: auto; }
-        h1 { text-align: center; font-size: 2.5em; margin-bottom: 10px; color: #192a56; }
-        #uptime { text-align: center; font-size: 1.2em; margin-bottom: 30px; color: #718093; }
-        .charts { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px; }
-        .chart-container { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); flex: 1 1 45%; min-width: 300px; }
-        .chart-container h2 { text-align: center; margin-bottom: 15px; color: #192a56; }
-        canvas { display: block; margin: auto; }
-        footer { margin-top: 40px; text-align: center; font-size: 0.9em; color: #7f8fa6; }
-    </style>
+  <meta charset="UTF-8">
+  <title>PrimRoseHTTP Metrics Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f5f6fa; color: #2f3640; padding: 30px; position: relative; overflow-x: hidden; }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      color: #192a56;
+    }
+
+    #uptime {
+      text-align: center;
+      font-size: 1.2em;
+      margin-bottom: 30px;
+      color: #718093;
+    }
+
+    .metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.2em;
+    }
+    .metric span.value {
+      font-weight: bold;
+      font-size: 1.4em;
+      color: #192a56;
+    }
+
+    .back-home {
+      display: block;
+      width: fit-content;
+      margin: 30px auto 0 auto;
+      padding: 12px 25px;
+      background: linear-gradient(135deg, #00a8ff, #0097e6);
+      color: #fff;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .back-home:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.9em;
+      color: #7f8fa6;
+    }
+
+    /* Decorative SVG blobs */
+    .blob {
+      position: absolute;
+      z-index: 1;
+      opacity: 0.25;
+      filter: blur(50px);
+    }
+    .blob1 { top: -100px; left: -100px; width: 350px; height: 350px; fill: #00a8ff; }
+    .blob2 { bottom: -150px; right: -120px; width: 400px; height: 400px; fill: #e84118; }
+    .blob3 { top: 200px; right: -150px; width: 280px; height: 280px; fill: #9c88ff; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>PrimRoseHTTP Metrics Dashboard</h1>
-        <div id="uptime">Server running for <span id="seconds">0</span> seconds</div>
+  <!-- Background SVG blobs -->
+  <svg class="blob blob1" viewBox="0 0 200 200">
+    <path d="M40,-67.5C53.3,-58.2,66.5,-53.3,74.3,-43.2C82.1,-33.1,84.6,-18,83.4,-3C82.2,12,77.3,24,69.4,35.3C61.5,46.6,50.5,57.2,37.4,63.5C24.4,69.9,9.2,72.1,-4.9,73.9C-19.1,75.6,-38.2,76.9,-51.7,69.1C-65.3,61.4,-73.3,44.6,-74.2,29.1C-75.1,13.7,-69,-0.4,-63.1,-13.5C-57.2,-26.6,-51.6,-38.8,-41.7,-49.1C-31.9,-59.4,-16,-67.9,-1.1,-66.6C13.8,-65.3,27.7,-54.8,40,-67.5Z" transform="translate(100 100)" />
+  </svg>
+  <svg class="blob blob2" viewBox="0 0 200 200">
+    <path d="M37.7,-59.6C51.7,-54.6,68.3,-49.4,73.5,-38.1C78.7,-26.7,72.4,-9.3,66.5,7.5C60.6,24.3,55,40.6,44.3,48.4C33.6,56.2,16.8,55.6,0.3,55.2C-16.2,54.8,-32.4,54.7,-42.1,46.6C-51.8,38.5,-54.9,22.3,-57.3,5.6C-59.7,-11.1,-61.3,-27.4,-53.1,-37.8C-44.9,-48.2,-26.9,-52.7,-11.1,-56.2C4.7,-59.7,18.7,-62.7,37.7,-59.6Z" transform="translate(100 100)" />
+  </svg>
+  <svg class="blob blob3" viewBox="0 0 200 200">
+    <path d="M42.3,-68.9C56.1,-61.2,70.9,-54.2,75.1,-42.6C79.3,-31.1,72.9,-15.6,68.7,-1.2C64.5,13.2,62.6,26.5,56.3,39.4C50,52.2,39.3,64.5,26.1,69.3C12.9,74.1,-2.9,71.3,-18.3,65.4C-33.7,59.6,-48.7,50.6,-57.4,37.2C-66.1,23.7,-68.6,5.9,-64.6,-9.8C-60.6,-25.5,-50.2,-39.1,-37.1,-46.6C-24.1,-54,-12,-55.2,1.1,-56.6C14.2,-58,28.4,-59.6,42.3,-68.9Z" transform="translate(100 100)" />
+  </svg>
 
-        <div class="charts">
-            <div class="chart-container">
-                <h2>Number of Connections</h2>
-                <canvas id="connectionsChart" width="400" height="200"></canvas>
-            </div>
-            <div class="chart-container">
-                <h2>Number of Requests</h2>
-                <canvas id="requestsChart" width="400" height="200"></canvas>
-            </div>
-        </div>
-        <footer>&copy; 2025 PrimRoseHTTP. All rights reserved.</footer>
+  <div class="container">
+    <h1>PrimRoseHTTP Metrics Dashboard</h1>
+    <div id="uptime">Server running for <span id="seconds">0</span> seconds</div>
+
+    <div class="metrics">
+      <div class="metric"><span>Total Requests</span> <span id="requests" class="value">0</span></div>
+      <div class="metric"><span>Active Connections</span> <span id="connections" class="value">0</span></div>
     </div>
 
-    <script>
-        // --------------------------
-        // Live Uptime Counter
-        // --------------------------
-        let seconds = 0;
-        const secondsSpan = document.getElementById('seconds');
-        setInterval(() => { seconds++; secondsSpan.textContent = seconds; }, 1000);
+    <a href="/hello" class="back-home">← Back to Home</a>
+    <footer>&copy; 2025 PrimRoseHTTP. All rights reserved.</footer>
 
-        // --------------------------
-        // Fake Data Generator
-        // --------------------------
-        function generateRandomData(length, max) {
-            let arr = [];
-            for (let i = 0; i < length; i++) arr.push(Math.floor(Math.random() * max));
-            return arr;
-        }
+  </div>
 
-        // --------------------------
-        // Simple Bar Chart Renderer
-        // --------------------------
-        function drawBarChart(canvasId, labels, data, barColor) {
-            const canvas = document.getElementById(canvasId);
-            const ctx = canvas.getContext('2d');
-            const width = canvas.width;
-            const height = canvas.height;
-            const padding = 30;
-            const barWidth = (width - padding * 2) / labels.length;
+  <script>
+    // Uptime counter
+    let seconds = 0;
+    const secondsSpan = document.getElementById('seconds');
+    setInterval(() => { seconds++; secondsSpan.textContent = seconds; }, 1000);
 
-            function draw() {
-                ctx.clearRect(0, 0, width, height);
+    // Elements
+    const requestsEl = document.getElementById('requests');
+    const connectionsEl = document.getElementById('connections');
 
-                // Draw bars
-                for (let i = 0; i < data.length; i++) {
-                    const barHeight = data[i] / Math.max(...data) * (height - padding * 2);
-                    ctx.fillStyle = barColor;
-                    ctx.fillRect(padding + i * barWidth, height - padding - barHeight, barWidth * 0.6, barHeight);
-                }
+    async function fetchMetrics() {
+      try {
+        const res = await fetch('/metrics');
+        const text = await res.text();
 
-                // Draw labels
-                ctx.fillStyle = '#2f3640';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
-                for (let i = 0; i < labels.length; i++) {
-                    ctx.fillText(labels[i], padding + i * barWidth + barWidth * 0.3, height - padding + 5);
-                }
+        const requestsMatch = text.match(/http_total_requests\s+(\d+)/);
+        const connectionsMatch = text.match(/http_active_connections\s+(\d+)/);
 
-                // Draw Y-axis line
-                ctx.strokeStyle = '#718093';
-                ctx.beginPath();
-                ctx.moveTo(padding, padding);
-                ctx.lineTo(padding, height - padding);
-                ctx.stroke();
-            }
+        requestsEl.textContent = requestsMatch ? requestsMatch[1] : '0';
+        connectionsEl.textContent = connectionsMatch ? connectionsMatch[1] : '0';
+      } catch (err) {
+        console.error("Error fetching metrics:", err);
+      }
+    }
 
-            draw();
-        }
-
-        // --------------------------
-        // Initialize Charts with Dummy Data
-        // --------------------------
-        const timeLabels = ['T-4','T-3','T-2','T-1','Now'];
-        const connectionsData = generateRandomData(timeLabels.length, 20);
-        const requestsData = generateRandomData(timeLabels.length, 50);
-
-        drawBarChart('connectionsChart', timeLabels, connectionsData, '#00a8ff');
-        drawBarChart('requestsChart', timeLabels, requestsData, '#e84118');
-
-        // Optional: update charts every 2 seconds
-        setInterval(() => {
-            connectionsData.shift();
-            connectionsData.push(Math.floor(Math.random() * 20));
-            drawBarChart('connectionsChart', timeLabels, connectionsData, '#00a8ff');
-
-            requestsData.shift();
-            requestsData.push(Math.floor(Math.random() * 50));
-            drawBarChart('requestsChart', timeLabels, requestsData, '#e84118');
-        }, 2000);
-    </script>
+    // Initial + refresh every 2s
+    fetchMetrics();
+    setInterval(fetchMetrics, 2000);
+  </script>
 </body>
 </html>

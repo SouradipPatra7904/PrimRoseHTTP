@@ -1,96 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>PrimRoseHTTP Dashboard</title>
-    <style>
-        /* Global Reset */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+  <meta charset="UTF-8">
+  <title>PrimRoseHTTP Dashboard</title>
+  <style>
+    /* Reset & Fonts */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
-        body {
-            background: #f5f6fa;
-            color: #2f3640;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+    body {
+      background: linear-gradient(135deg, #e0eafc, #cfdef3);
+      color: #2f3640;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
 
-        .container {
-            text-align: center;
-            background: #ffffff;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
+    /* Background Blobs */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.6;
+      animation: float 12s infinite ease-in-out;
+    }
+    .blob1 {
+      width: 400px;
+      height: 400px;
+      background: #9c88ff;
+      top: -100px;
+      left: -150px;
+    }
+    .blob2 {
+      width: 300px;
+      height: 300px;
+      background: #00a8ff;
+      bottom: -100px;
+      right: -120px;
+      animation-delay: 4s;
+    }
+    .blob3 {
+      width: 250px;
+      height: 250px;
+      background: #e84118;
+      top: 50%;
+      left: 70%;
+      animation-delay: 7s;
+    }
 
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 20px;
-            color: #192a56;
-        }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-30px) translateX(20px); }
+    }
 
-        p {
-            font-size: 1.1em;
-            margin-bottom: 30px;
-            color: #718093;
-        }
+    /* Main Card */
+    .container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      position: relative;
+      z-index: 10;
+      animation: fadeIn 1.2s ease-in-out;
+    }
 
-        .buttons {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .buttons a {
-            text-decoration: none;
-            padding: 12px 25px;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            color: #ffffff;
-        }
+    h1 {
+      font-size: 2.8em;
+      margin-bottom: 15px;
+      color: #192a56;
+    }
 
-        .btn-hello { background: #e84118; }
-        .btn-metrics { background: #00a8ff; }
-        .btn-metrics-dashboard { background: #9c88ff; }
-        .btn-about {
-            color: bisque;
-            background: #0901fb;
-        }
+    p {
+      font-size: 1.1em;
+      margin-bottom: 30px;
+      color: #444;
+    }
 
-        .buttons a:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        }
+    /* Buttons */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
 
-        footer {
-            margin-top: 40px;
-            font-size: 0.9em;
-            color: #7f8fa6;
-        }
-    </style>
+    .buttons a {
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      color: #ffffff;
+      font-size: 1em;
+    }
+
+    .btn-hello { background: #e84118; }
+    .btn-metrics { background: #00a8ff; }
+    .btn-metrics-dashboard { background: #9c88ff; }
+    .btn-about { background: #273c75; }
+
+    .buttons a:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 0.85em;
+      color: #7f8fa6;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>PrimRoseHTTP</h1>
-        <p>Welcome to the PrimRoseHTTP server dashboard! Navigate to endpoints below:</p>
-        <div class="buttons">
-            <a class="btn-hello" href="/hello">Hello Endpoint</a>
-            <a class="btn-about" href="/about">About the Developer</a>
-            <a class="btn-metrics" href="/metrics">Metrics</a>
-            <a class="btn-metrics-dashboard" href="/metrics-dashboard">Metrics Dashboard</a>
-        </div>
-        <footer>
-            &copy; 2025 PrimRoseHTTP. All rights reserved.
-        </footer>
+  <!-- Background Blobs -->
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <h1>PrimRoseHTTP</h1>
+    <p>Welcome to the PrimRoseHTTP server dashboard! Navigate to endpoints below:</p>
+    <div class="buttons">
+      <a class="btn-hello" href="/hello">Hello Endpoint</a>
+      <a class="btn-about" href="/about">About the Developer</a>
+      <a class="btn-metrics" href="/metrics">Metrics</a>
+      <a class="btn-metrics-dashboard" href="/metrics-dashboard">Metrics Dashboard</a>
     </div>
+    <footer>
+      &copy; 2025 PrimRoseHTTP. All rights reserved.
+    </footer>
+  </div>
 </body>
 </html>

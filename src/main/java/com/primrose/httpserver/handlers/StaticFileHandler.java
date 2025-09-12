@@ -6,52 +6,52 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.handler.codec.http.*;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Serves static files placed in resources/static directory.
+ * Serves static files directly from resources/static directory.
  *
- * <p>Maps URIs directly to classpath resources:
- *   /metrics-dashboard → static/metrics-dashboard.html
- *   /about             → static/about.html
+ * <p>Example mappings:
+ *   /              -> static/index.html
+ *   /about         -> static/about.html
+ *   /about.html    -> static/about.html
+ *   /assets/img.png -> static/assets/img.png
  * </p>
  */
 public class StaticFileHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
 
-    private final String uri;
-    private final String filePath;
-    public StaticFileHandler(String uri, String filePath) {
-        this.uri = uri;
-        this.filePath = filePath;
-    }
-
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest request) {
-        String uri = request.uri();
+        String uri = sanitizeUri(request.uri());
+
+        // Default to index.html
         if ("/".equals(uri)) {
-            uri = "/index.html"; // default file
-        } else if (!uri.endsWith(".html")) {
-            uri = uri + ".html"; // auto-append extension
+            uri = "/index.html";
+        }
+        // Auto-append .html if no extension given
+        else if (!uri.contains(".") && !uri.endsWith("/")) {
+            uri = uri + ".html";
         }
 
         String resourcePath = "/static" + uri;
 
         try (InputStream stream = getClass().getResourceAsStream(resourcePath)) {
             if (stream == null) {
-                ctx.fireChannelRead(request.retain()); // pass along if not found
+                ctx.fireChannelRead(request.retain()); // let next handler handle 404
                 return;
             }
 
             byte[] content = stream.readAllBytes();
+            String contentType = guessContentType(uri);
+
             FullHttpResponse response = new DefaultFullHttpResponse(
                     HttpVersion.HTTP_1_1,
                     HttpResponseStatus.OK,
                     Unpooled.wrappedBuffer(content)
             );
 
-            response.headers().set(HttpHeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8");
+            response.headers().set(HttpHeaderNames.CONTENT_TYPE, contentType);
             response.headers().set(HttpHeaderNames.CONTENT_LENGTH, content.length);
 
             ctx.writeAndFlush(response).addListener(ChannelFutureListener.CLOSE);
@@ -65,15 +65,24 @@ public class StaticFileHandler extends SimpleChannelInboundHandler<FullHttpReque
         }
     }
 
+    /**
+     * Prevent directory traversal attacks (e.g. /../../etc/passwd).
+     */
+    private String sanitizeUri(String uri) {
+        uri = uri.split("\\?")[0]; // remove query params
+        uri = uri.replace("..", ""); // block path traversal
+        return uri;
+    }
 
-
-private String guessContentType(String uri) throws IOException {
+    private String guessContentType(String uri) {
         if (uri.endsWith(".html")) return "text/html; charset=UTF-8";
         if (uri.endsWith(".css")) return "text/css; charset=UTF-8";
         if (uri.endsWith(".js")) return "application/javascript";
         if (uri.endsWith(".png")) return "image/png";
         if (uri.endsWith(".jpg") || uri.endsWith(".jpeg")) return "image/jpeg";
         if (uri.endsWith(".svg")) return "image/svg+xml";
+        if (uri.endsWith(".json")) return "application/json; charset=UTF-8";
+        if (uri.endsWith(".txt")) return "text/plain; charset=UTF-8";
         return "application/octet-stream";
     }
 }

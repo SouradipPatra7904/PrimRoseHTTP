@@ -4,18 +4,123 @@
     <meta charset="UTF-8">
     <title>About Developer</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: #f5f6fa; color: #2f3640; padding: 40px; }
-        .container { max-width: 800px; margin: auto; background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-        h1 { text-align: center; font-size: 2.5em; margin-bottom: 20px; color: #192a56; }
-        p { font-size: 1.1em; margin-bottom: 15px; color: #718093; }
-        .section { margin-bottom: 30px; }
-        .section h2 { color: #00a8ff; margin-bottom: 10px; }
-        .social a { text-decoration: none; margin-right: 15px; color: #e84118; font-weight: bold; }
-        footer { margin-top: 30px; text-align: center; font-size: 0.9em; color: #7f8fa6; }
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f6fa;
+            color: #2f3640;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        /* Decorative SVG blobs */
+        .blob {
+            position: absolute;
+            z-index: 0;
+            opacity: 0.35;
+            filter: blur(40px);
+        }
+        .blob1 { top: -100px; left: -120px; width: 400px; fill: #00a8ff; }
+        .blob2 { bottom: -150px; right: -150px; width: 450px; fill: #9c88ff; }
+        .blob3 { top: 200px; right: -120px; width: 280px; fill: #e84118; }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.6em;
+            margin-bottom: 25px;
+            color: #192a56;
+        }
+
+        p {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #353b48;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: #00a8ff;
+            margin-bottom: 8px;
+            font-size: 1.3em;
+        }
+
+        .section a {
+            color: #e84118;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .section a:hover {
+            color: #c23616;
+            text-shadow: 0 0 6px rgba(232,65,24,0.5);
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 25px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00a8ff, #9c88ff);
+            color: #fff;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .back-home:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+        }
+
+        footer {
+            margin-top: 35px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8fa6;
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
+    <!-- Decorative blobs -->
+    <svg class="blob blob1" viewBox="0 0 200 200">
+        <path d="M43.3,-74.5C56.9,-67.7,70.1,-57.1,78.5,-43C86.9,-28.9,90.6,-11.5,88.4,5.1C86.2,21.7,78.1,37.5,66.5,49.4C54.9,61.3,39.7,69.2,23.8,75.4C7.9,81.5,-8.7,85.9,-24.2,81.5C-39.6,77.1,-54,64,-65.2,49.1C-76.4,34.2,-84.4,17.1,-84.7,-0.3C-85,-17.8,-77.6,-35.6,-65.5,-47.8C-53.3,-59.9,-36.5,-66.4,-20.1,-73.5C-3.7,-80.5,12.4,-88.2,27.8,-85.8C43.2,-83.4,56.9,-70.6,43.3,-74.5Z" transform="translate(100 100)" />
+    </svg>
+    <svg class="blob blob2" viewBox="0 0 200 200">
+        <path d="M39.2,-68.7C51.1,-59.4,62.6,-51.5,71.6,-40.2C80.6,-28.9,87,-14.5,87.8,0.5C88.5,15.5,83.7,31.1,73.7,42.9C63.7,54.7,48.5,62.7,33.1,69.3C17.7,76,-0.1,81.3,-16.8,77.3C-33.5,73.2,-49,59.7,-58.8,44.1C-68.5,28.5,-72.5,10.7,-70.8,-6.9C-69.1,-24.6,-61.7,-41.9,-48.8,-51.7C-35.8,-61.5,-17.9,-63.8,-1,-62.6C15.9,-61.3,31.9,-56.4,39.2,-68.7Z" transform="translate(100 100)" />
+    </svg>
+    <svg class="blob blob3" viewBox="0 0 200 200">
+        <path d="M37.4,-69.6C50.6,-60.8,65.2,-52.8,71.4,-40.1C77.6,-27.4,75.4,-10,70.6,4.8C65.8,19.6,58.4,31.9,47.1,40.6C35.9,49.3,20.8,54.4,4.6,58.5C-11.6,62.5,-23.2,65.6,-35.3,61.5C-47.4,57.5,-60,46.3,-65.8,32C-71.6,17.8,-70.5,0.4,-66.6,-14.8C-62.7,-30,-55.9,-43,-44.7,-52.2C-33.6,-61.3,-16.8,-66.6,-0.4,-66.2C16.1,-65.9,32.2,-59.9,37.4,-69.6Z" transform="translate(100 100)" />
+    </svg>
+
     <div class="container">
         <h1>About the Developer</h1>
         <div class="section">
@@ -28,12 +133,15 @@
         </div>
         <div class="section">
             <h2>GitHub:</h2>
-            <p><a href="https://github.com/SouradipPatra7904" target="_blank">https://github.com/SouradipPatra7904</a></p>
+            <p><a href="https://github.com/SouradipPatra7904" target="_blank">SouradipPatra7904</a></p>
         </div>
         <div class="section">
             <h2>LinkedIn:</h2>
-            <p><a href="https://www.linkedin.com/in/souradip-patra-31574a253" target="_blank">https://www.linkedin.com/in/souradip-patra-31574a253</a></p>
+            <p><a href="https://www.linkedin.com/in/souradip-patra-31574a253" target="_blank">LinkedIn Profile</a></p>
         </div>
+
+        <a href="/" class="back-home">⬅ Back to Home</a>
+
         <footer>&copy; 2025 PrimRoseHTTP</footer>
     </div>
 </body>
